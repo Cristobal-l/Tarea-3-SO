@@ -1,11 +1,8 @@
-# Tarea N° 3 — Sistemas Operativos: Simulador de Gestión de Almacenamiento Secundario
-
-Universidad Diego Portales — Escuela de Informática y Telecomunicaciones  
-Semestre 2026-2  
+# Tarea 3 Simulador de Gestión de Almacenamiento Secundario
 
 **Integrantes:**
-- Nombre Integrante 1 (`correo1@mail.udp.cl`)
-- Nombre Integrante 2 (`correo2@mail.udp.cl`) *(eliminar si es individual)*
+- Renato Riveros
+- Cristobal Gonzalez
 
 **Enlace al video demostrativo:** `<PEGAR_AQUI_LINK_YOUTUBE_O_DRIVE>`
 
@@ -13,42 +10,26 @@ Semestre 2026-2
 
 ## 1. Descripción general
 
-Este programa simula en memoria la gestión de almacenamiento secundario de un sistema operativo mediante tres mecanismos clásicos de asignación de bloques:
+El programa simula en memoria la gestión de almacenamiento secundario mediante tres mecanismos:
 
 1. **Asignación Contigua**
 2. **Asignación Enlazada**
 3. **Asignación Indexada**
 
-El disco se divide lógicamente en bloques de tamaño fijo y se ejecutan eventos concurrentes mediante hilos POSIX (`-lpthread`) sincronizados con `std::mutex` y `std::condition_variable`:
+El disco se divide lógicamente en bloques de tamaño fijo y se ejecutan eventos mediante hilos POSIX (`-lpthread`) sincronizados con `std::mutex` y `std::condition_variable`:
 
 - **Cada 2 segundos:** creación simulada de un archivo con tamaño aleatorio dentro del rango `[min_KB, max_KB]`.
 - **Desde los 30 segundos, cada 5 segundos:** eliminación de un archivo elegido aleatoriamente, liberando todos sus bloques asignados.
 - **Desde los 30 segundos, cada 5 segundos:** simulación de acceso a una posición lógica aleatoria de un archivo activo, calculando su bloque físico y el costo en accesos a disco.
-- **Término automático:** la simulación finaliza cuando no existe espacio libre suficiente o, en asignación contigua, cuando la fragmentación externa impide ubicar el archivo en bloques consecutivos. Al finalizar se muestran las estadísticas completas.
+- **Término automático:** la simulación finaliza cuando no existe espacio libre suficiente o en asignación contigua cuando la fragmentación externa impide ubicar el archivo en bloques consecutivos. Al finalizar se muestran las estadísticas completas.
 
 ---
 
-## 2. Estructura del repositorio
+## 2. Requisitos y compilación
 
-```text
-.
-├── main.cpp        # Lectura y validación de parámetros de entrada, manejo de señales y punto de entrada
-├── disk.hpp        # Definición de estructuras del disco lógico, archivos, resultados y métricas
-├── disk.cpp        # Implementación de asignación contigua, enlazada, indexada, accesos y fragmentación
-├── simulator.hpp   # Interfaz del motor concurrente de eventos periódicos y estadísticas
-├── simulator.cpp   # Hilos de creación, eliminación y acceso; sincronización y reporte final
-├── Makefile        # Automatización de compilación con flags estrictos
-├── .gitignore      # Exclusión de binarios y archivos temporales
-└── README.md       # Documentación del proyecto
-```
+Requiere `g++` con soporte para C++17 y soporte de hilos `pthread` en un entorno UNIX
 
----
-
-## 3. Requisitos y compilación (Ambiente UNIX / WSL)
-
-Requiere `g++` con soporte para C++17 y soporte de hilos `pthread` en un entorno UNIX (Linux o WSL con Ubuntu).
-
-### Compilación directa (comando de la rúbrica)
+### Compilación directa
 ```bash
 g++ -Wall -Wextra -std=c++17 main.cpp disk.cpp simulator.cpp -o simulador -lpthread
 ```
@@ -57,15 +38,9 @@ g++ -Wall -Wextra -std=c++17 main.cpp disk.cpp simulator.cpp -o simulador -lpthr
 ```bash
 make
 ```
-
-Para limpiar archivos compilados:
-```bash
-make clean
-```
-
 ---
 
-## 4. Ejecución y parámetros
+## 3. Ejecución y parámetros
 
 ### Modo interactivo (por defecto)
 ```bash
@@ -78,30 +53,13 @@ El programa solicitará y validará por entrada estándar:
 4. **Tamaño mínimo de archivo (KB):** entero positivo menor o igual al tamaño del disco.
 5. **Tamaño máximo de archivo (KB):** entero positivo mayor o igual al tamaño mínimo.
 
-### Modo rápido por argumentos de línea de comandos (opcional)
+### Modo rápido por argumentos de línea de comandos
 ```bash
 ./simulador <disco_MB> <bloque_KB> <contigua|enlazada|indexada> <min_KB> <max_KB>
 ```
-
-### Ejemplos recomendados para pruebas y demostración
-Los siguientes parámetros permiten superar los 30 segundos para observar creaciones, eliminaciones, accesos y término en ~45–90 segundos:
-
-- **Asignación contigua (se observa fragmentación externa y término):**
-  ```bash
-  ./simulador 2 4 contigua 40 160
-  ```
-- **Asignación enlazada (se observa overhead de punteros y accesos crecientes):**
-  ```bash
-  ./simulador 2 4 enlazada 40 160
-  ```
-- **Asignación indexada (se observa uso de bloques índice y accesos de costo constante):**
-  ```bash
-  ./simulador 2 4 indexada 40 160
-  ```
-
 ---
 
-## 5. Funciones implementadas y decisiones de diseño
+## 4. Funciones implementadas y decisiones de diseño
 
 ### Representación lógica del disco (`Disk`)
 - El disco se modela mediante arreglos indexados por número de bloque (`0 .. N-1`): `block_types_` (`FREE`, `DATA`, `INDEX`), `block_owners_` (ID del archivo dueño o `-1`) y `next_block_` (puntero al bloque siguiente).

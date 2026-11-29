@@ -447,8 +447,9 @@ FragmentationMetrics Disk::compute_fragmentation() const {
         }
     }
 
-    fm.largest_free_segment = max_run;
+    
     fm.free_segments_count = segments;
+    fm.largest_free_segment = max_run;
 
     if (config_.method == AllocationMethod::CONTIGUOUS) {
         if (fm.free_blocks == 0) {
